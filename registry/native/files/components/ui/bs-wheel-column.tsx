@@ -50,8 +50,9 @@ export const BS_WHEEL_DATE_ROW_INSET = 20
 export const BS_WHEEL_DATE_COL_WIDTH = 172
 export const BS_WHEEL_YEAR_COL_WIDTH = 56
 export const BS_WHEEL_YEAR_COL_WIDTH_NE = 72
-export const BS_WHEEL_MONTH_COL_WIDTH = 80
-export const BS_WHEEL_MONTH_COL_WIDTH_NE = 100
+/** Fits longest English BS month name (Baishakh) at 20px with wheel label padding. */
+export const BS_WHEEL_MONTH_COL_WIDTH = 108
+export const BS_WHEEL_MONTH_COL_WIDTH_NE = 112
 export const BS_WHEEL_HOUR_COL_WIDTH = 46
 export const BS_WHEEL_MIN_COL_WIDTH = 46
 export const BS_WHEEL_PERIOD_COL_WIDTH = 50
