@@ -326,6 +326,14 @@ function BsWheelFiniteColumn<T extends string | number>({
   const [focusedIndex, setFocusedIndex] = React.useState(selectedIndex)
   const focusedIndexRef = React.useRef(selectedIndex)
   const isSyncingRef = React.useRef(false)
+  const isMountedRef = React.useRef(true)
+
+  React.useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+    }
+  }, [])
 
   React.useLayoutEffect(() => {
     if (selectedIndex < 0 || selectedIndex >= items.length) return
@@ -337,12 +345,15 @@ function BsWheelFiniteColumn<T extends string | number>({
     })
     requestAnimationFrame(() => {
       isSyncingRef.current = false
-      setFocusedIndex(selectedIndex)
+      if (isMountedRef.current) {
+        setFocusedIndex(selectedIndex)
+      }
     })
   }, [items.length, selectedIndex])
 
   const commitIndex = React.useCallback(
     (offsetY: number) => {
+      if (!isMountedRef.current || isSyncingRef.current) return
       const index = Math.min(
         items.length - 1,
         Math.max(0, Math.round(offsetY / ITEM_HEIGHT)),
@@ -359,6 +370,7 @@ function BsWheelFiniteColumn<T extends string | number>({
 
   const handleScrollEnd = React.useCallback(
     (offsetY: number) => {
+      if (!isMountedRef.current || isSyncingRef.current) return
       triggerWheelSelectionHaptic()
       commitIndex(offsetY)
     },
@@ -451,6 +463,8 @@ function BsWheelVirtualColumn<T extends string | number>({
 }: BsWheelColumnProps<T>) {
   const listRef = React.useRef<FlatList<T>>(null)
   const isRecenteringRef = React.useRef(false)
+  const isSyncingRef = React.useRef(false)
+  const isMountedRef = React.useRef(true)
   const focusedIndexRef = React.useRef(0)
   const focusFrameRef = React.useRef<number | null>(null)
   const effectiveLoopRepeats = React.useMemo(
@@ -492,20 +506,27 @@ function BsWheelVirtualColumn<T extends string | number>({
   )
 
   React.useLayoutEffect(() => {
+    isMountedRef.current = true
     return () => {
+      isMountedRef.current = false
+      isRecenteringRef.current = false
+      isSyncingRef.current = false
       if (focusFrameRef.current != null) {
         cancelAnimationFrame(focusFrameRef.current)
+        focusFrameRef.current = null
       }
     }
   }, [])
 
   const scheduleFocusedIndex = React.useCallback((index: number) => {
+    if (!isMountedRef.current) return
     focusedIndexRef.current = index
     if (focusFrameRef.current != null) {
       cancelAnimationFrame(focusFrameRef.current)
     }
     focusFrameRef.current = requestAnimationFrame(() => {
       focusFrameRef.current = null
+      if (!isMountedRef.current) return
       setFocusedIndex(index)
     })
   }, [])
@@ -550,16 +571,25 @@ function BsWheelVirtualColumn<T extends string | number>({
   React.useLayoutEffect(() => {
     const targetIndex = indexForSelected(selectedIndex)
     if (targetIndex < 0 || targetIndex >= data.length) return
+    isSyncingRef.current = true
     focusedIndexRef.current = targetIndex
     listRef.current?.scrollToOffset({
       offset: targetIndex * ITEM_HEIGHT,
       animated: false,
     })
-    scheduleFocusedIndex(targetIndex)
+    requestAnimationFrame(() => {
+      isSyncingRef.current = false
+      if (isMountedRef.current) {
+        scheduleFocusedIndex(targetIndex)
+      }
+    })
   }, [data.length, indexForSelected, scheduleFocusedIndex, selectedIndex])
 
   const commitIndex = React.useCallback(
     (index: number) => {
+      if (!isMountedRef.current || isSyncingRef.current || isRecenteringRef.current) {
+        return
+      }
       const boundedIndex = Math.min(
         data.length - 1,
         Math.max(0, Math.round(index)),
@@ -621,6 +651,10 @@ function BsWheelVirtualColumn<T extends string | number>({
   )
 
   const handleMomentumEnd = (offsetY: number) => {
+    if (!isMountedRef.current || isSyncingRef.current || isRecenteringRef.current) {
+      return
+    }
+
     const index = Math.min(
       data.length - 1,
       Math.max(0, Math.round(offsetY / ITEM_HEIGHT)),
@@ -677,10 +711,12 @@ function BsWheelVirtualColumn<T extends string | number>({
         contentContainerStyle={{ paddingVertical: EDGE_PADDING }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
-        onMomentumScrollEnd={(event) =>
+        onMomentumScrollEnd={(event) => {
+          if (isSyncingRef.current || isRecenteringRef.current) return
           handleMomentumEnd(event.nativeEvent.contentOffset.y)
-        }
+        }}
         onScrollEndDrag={(event) => {
+          if (isSyncingRef.current || isRecenteringRef.current) return
           if (event.nativeEvent.velocity?.y === 0) {
             handleMomentumEnd(event.nativeEvent.contentOffset.y)
           }

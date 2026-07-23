@@ -1,15 +1,15 @@
-import { Text } from '@/components/ui/text'
-import * as React from 'react'
-import { Pressable, View } from 'react-native'
+import { Text } from "@/components/ui/text";
+import * as React from "react";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 type BsWheelSheetChromeProps = {
-  cancelLabel: string
-  confirmLabel: string
-  onCancel: () => void
-  onConfirm: () => void
-  bottomInset: number
-  children: React.ReactNode
-}
+  cancelLabel: string;
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+  bottomInset: number;
+  children: React.ReactNode;
+};
 
 /** iOS-style bottom sheet chrome for BS wheel pickers. */
 export function BsWheelSheetChrome({
@@ -46,5 +46,84 @@ export function BsWheelSheetChrome({
 
       <View className="w-full py-2">{children}</View>
     </View>
-  )
+  );
 }
+
+type BsWheelPickerModalProps = {
+  visible: boolean;
+  onRequestClose: () => void;
+  bottomInset: number;
+  cancelLabel: string;
+  confirmLabel: string;
+  onCancel: () => void;
+  onConfirm: () => void;
+  children: React.ReactNode;
+};
+
+/**
+ * Bottom-sheet modal for iOS wheel pickers.
+ * Backdrop is a sibling Pressable (not a TouchableWithoutFeedback wrapper) so
+ * FlatList/ScrollView wheels keep reliable scroll gestures after reopen.
+ * Wheel content unmounts while hidden to drop stale scroll/momentum state.
+ */
+export function BsWheelPickerModal({
+  visible,
+  onRequestClose,
+  bottomInset,
+  cancelLabel,
+  confirmLabel,
+  onCancel,
+  onConfirm,
+  children,
+}: BsWheelPickerModalProps) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onRequestClose}
+    >
+      {visible ? (
+        <View style={styles.container} pointerEvents="box-none">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={cancelLabel}
+            onPress={onCancel}
+            style={styles.backdrop}
+          />
+          <View style={styles.sheetHost} pointerEvents="box-none">
+            <View pointerEvents="auto">
+              <BsWheelSheetChrome
+                cancelLabel={cancelLabel}
+                confirmLabel={confirmLabel}
+                bottomInset={bottomInset}
+                onCancel={onCancel}
+                onConfirm={onConfirm}
+              >
+                {children}
+              </BsWheelSheetChrome>
+            </View>
+          </View>
+        </View>
+      ) : null}
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  backdrop: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: "rgba(0, 0, 0, 0.7)",
+    zIndex: 0,
+  },
+  sheetHost: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    zIndex: 1,
+  },
+});
