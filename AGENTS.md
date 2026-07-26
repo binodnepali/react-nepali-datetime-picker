@@ -7,7 +7,7 @@
 
 **Model:** Registry-first Bikram Sambat pickers — consumers copy components via **shadcn CLI**; there is no runtime npm package.
 
-**Last reviewed**: July 12, 2026
+**Last reviewed**: July 26, 2026
 
 ## What this repo ships
 
@@ -170,4 +170,4 @@ App-specific helpers copied outside the registry (formatters, wrappers) live in 
 
 ---
 
-**Last reviewed**: July 12, 2026
+**Last reviewed**: July 26, 2026
