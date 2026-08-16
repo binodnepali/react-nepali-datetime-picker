@@ -2,7 +2,7 @@
 
 > **Tier 3:** [`docs/agents/registry-reference.md`](docs/agents/registry-reference.md) · **Product docs:** [binodnepali.github.io/react-nepali-datetime-picker](https://binodnepali.github.io/react-nepali-datetime-picker/)
 
-**Version:** 2.2.0 · **Node:** ≥22 · **pnpm:** 10.28.0 · **Last reviewed:** August 9, 2026
+**Version:** 2.2.0 · **Node:** ≥22 · **pnpm:** 10.28.0 · **Last reviewed:** August 16, 2026
 
 Registry-first Bikram Sambat pickers — consumers install via **shadcn CLI** (no npm runtime package).
 
