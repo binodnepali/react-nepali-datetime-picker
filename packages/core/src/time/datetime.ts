@@ -8,6 +8,7 @@ import {
   formatBsDateTimePattern,
 } from './pattern'
 import type { BsDateTime, BsLocale, BsTime } from './types'
+import { nepalWallClockToUtc } from './nepal-wall-clock'
 
 export function clampBsDateTime(value: BsDateTime): BsDateTime {
   return {
@@ -81,14 +82,27 @@ export function fromAdDate(date: Date): BsDateTime | null {
   return null
 }
 
-/** Map BS datetime to AD `Date` using calendar data (Asia/Kathmandu local fields). */
+/** Map BS datetime to a UTC `Date` for Nepal wall clock (not device-local). */
 export function toAdDate(value: BsDateTime): Date | null {
   const adDate = getDayAdDate(value)
   if (!adDate) return null
+  return nepalWallClockToUtc(adDate, value.hour, value.minute)
+}
 
-  const [year, month, day] = adDate.split('-').map(Number)
-  if (year == null || month == null || day == null) return null
-
-  const date = new Date(year, month - 1, day, value.hour, value.minute, 0, 0)
-  return date
+/** English AD label for a BS calendar day — stable for any time on that BS date. */
+export function formatBsAdDateHint(
+  bsDate: BsDate,
+  locale: BsLocale = 'en',
+): string | null {
+  if (locale === 'ne') return null
+  const adDate = getDayAdDate(bsDate)
+  if (!adDate) return null
+  const anchor = nepalWallClockToUtc(adDate, 12, 0)
+  if (!anchor) return null
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kathmandu',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(anchor)
 }
