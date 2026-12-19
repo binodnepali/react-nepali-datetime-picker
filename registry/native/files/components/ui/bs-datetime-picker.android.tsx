@@ -9,6 +9,7 @@ import type { BsDateTime, BsLocale } from "@/lib/bs-time-picker/time/types";
 import { cn } from "@/lib/utils";
 import { CalendarClock } from "lucide-react-native";
 import * as React from "react";
+import { Platform } from "react-native";
 import { BsDatePickerDialog } from "./bs-date-picker-dialog.android";
 import { BsTimePickerDialog } from "./bs-time-picker-dialog.android";
 import { Button } from "@/components/ui/button";
@@ -120,7 +121,10 @@ export function BsDateTimePicker({
         disabled={disabled}
         onPress={handleOpen}
       >
-        <Text className={cn(!value && "text-muted-foreground")}>
+        <Text
+          className={cn(!value && "text-muted-foreground", locale === "ne" && "font-normal")}
+          style={locale === "ne" && Platform.OS === "android" ? { includeFontPadding: true } : undefined}
+        >
           {displayLabel}
         </Text>
         <Icon as={CalendarClock} className="size-4 text-muted-foreground" />

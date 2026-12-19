@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 
+/**
+ * Fetches Bikram Sambat month grids from the portfolio calendar API
+ * (Hamro Patro scraping lives only in github.com/binodnepali/binodnepali).
+ */
+
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -7,13 +12,14 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 const OUTPUT_PATH = join(ROOT, 'packages/core/src/data/bs-calendar.json')
-const CACHE_DIR = join(ROOT, '.cache/hamropatro')
+const CACHE_DIR = join(ROOT, '.cache/portfolio-calendar')
 
 const MIN_YEAR = 2000
 const MAX_YEAR = 2089
 const CONCURRENCY = 1
-const DELAY_MS = 2000
+const DELAY_MS = 500
 const MAX_RETRIES = 5
+const DEFAULT_PORTFOLIO_API = 'https://binodnepali.me/api/calendar'
 
 const MONTH_NAMES = [
   'Baishakh',
@@ -51,99 +57,10 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
-function parseAdDate(value) {
-  const match = value.match(/([A-Za-z]+)\s+(\d+),\s+(\d{4})/)
-  if (!match) return null
-
-  const monthNames = {
-    January: '01',
-    February: '02',
-    March: '03',
-    April: '04',
-    May: '05',
-    June: '06',
-    July: '07',
-    August: '08',
-    September: '09',
-    October: '10',
-    November: '11',
-    December: '12',
-  }
-
-  const month = monthNames[match[1]]
-  if (!month) return null
-
-  const day = match[2].padStart(2, '0')
-  return `${match[3]}-${month}-${day}`
-}
-
-function parseMonthHtml(html, year, month) {
-  const start = html.indexOf('<ul class="dates clearfix">')
-  if (start < 0) {
-    throw new Error(`Calendar grid not found for ${year}/${month}`)
-  }
-
-  const section =
-    '<ul class="dates clearfix">' + html.slice(start).split('</ul>')[0]
-  const chunks = section.split(/<li\s/).slice(1)
-
-  const days = chunks.map((chunk) => {
-    const nep = Number(chunk.match(/class="nep">(\d+)/)?.[1])
-    const dateId = chunk.match(/date\/(\d+-\d+-\d+)/)?.[1]
-    const adRaw = chunk.match(/>([A-Z][a-z]+ \d+, \d{4})</)?.[1]
-    const event = chunk.match(/class="event">([^<]+)</)?.[1]?.trim()
-    const isHoliday = chunk.includes('class="holiday')
-    const isDisabled = chunk.includes('class="disable')
-
-    if (!dateId || !adRaw || Number.isNaN(nep)) {
-      throw new Error(`Unable to parse day cell in ${year}/${month}`)
-    }
-
-    const [parsedYear, parsedMonth, parsedDay] = dateId.split('-').map(Number)
-    const adDate = parseAdDate(adRaw)
-    if (!adDate) {
-      throw new Error(`Unable to parse AD date "${adRaw}" in ${year}/${month}`)
-    }
-
-    const weekdayMatch = chunk.match(
-      /\d+ [A-Za-z]+ \d+, (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)/,
-    )
-    const weekdayNames = [
-      'Sunday',
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-    ]
-    const weekday = weekdayNames.indexOf(weekdayMatch?.[1] ?? 'Sunday')
-
-    return {
-      bsYear: parsedYear,
-      bsMonth: parsedMonth,
-      bsDay: parsedDay,
-      adDate,
-      weekday: weekday >= 0 ? weekday : 0,
-      events: event && event !== '--' ? [event.replace(/\.\.\.$/, '')] : undefined,
-      isHoliday,
-      currentMonth:
-        parsedYear === year && parsedMonth === month && !isDisabled,
-    }
-  })
-
-  const currentMonthDays = days.filter((day) => day.currentMonth)
-  const daysInMonth = currentMonthDays.length
-  const firstCurrentDay = days.find((day) => day.currentMonth)
-  const weekdayOffset = firstCurrentDay
-    ? days.indexOf(firstCurrentDay)
-    : 0
-
-  return {
-    daysInMonth,
-    weekdayOffset,
-    days: days.map(({ currentMonth: _currentMonth, ...day }) => day),
-  }
+function portfolioApiBase() {
+  return (
+    process.env.PORTFOLIO_CALENDAR_API?.replace(/\/$/, '') || DEFAULT_PORTFOLIO_API
+  )
 }
 
 async function fetchMonth(year, month) {
@@ -155,19 +72,19 @@ async function fetchMonth(year, month) {
     // cache miss
   }
 
-  const url = `https://english.hamropatro.com/calendar/${year}/${month}`
+  const url = `${portfolioApiBase()}/${year}/${month}`
 
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
     const response = await fetch(url, {
       headers: {
+        Accept: 'application/json',
         'User-Agent':
-          'bs-day-picker-scraper/1.0 (+https://github.com/binodnepali)',
+          'react-nepali-datetime-picker/1.0 (+https://github.com/binodnepali/react-nepali-datetime-picker)',
       },
     })
 
     if (response.status === 429) {
-      const backoff = DELAY_MS * Math.pow(2, attempt + 1)
-      await sleep(backoff)
+      await sleep(DELAY_MS * Math.pow(2, attempt + 1))
       continue
     }
 
@@ -175,8 +92,11 @@ async function fetchMonth(year, month) {
       throw new Error(`Failed to fetch ${url}: ${response.status}`)
     }
 
-    const html = await response.text()
-    const parsed = parseMonthHtml(html, year, month)
+    const parsed = await response.json()
+    if (!parsed?.days?.length) {
+      throw new Error(`Empty month grid from ${url}`)
+    }
+
     await mkdir(CACHE_DIR, { recursive: true })
     await writeFile(cachePath, JSON.stringify(parsed, null, 2))
     await sleep(DELAY_MS)
@@ -243,7 +163,7 @@ async function main() {
   }
 
   console.log(
-    `Scraping Hamro Patro calendar data for ${minYear}-${maxYear} (${tasks.length} months)...`,
+    `Fetching calendar data for ${minYear}-${maxYear} (${tasks.length} months) from ${portfolioApiBase()} ...`,
   )
 
   const results = await runPool(
@@ -265,8 +185,10 @@ async function main() {
 
   const failures = results.filter((result) => result.error)
   if (failures.length > 0) {
-    console.warn(`\nWarning: ${failures.length} month(s) failed to scrape.`)
-    console.warn('Run again later to fill cache, or use pnpm data:legacy for fallback.')
+    console.warn(`\nWarning: ${failures.length} month(s) failed to fetch.`)
+    console.warn(
+      'Ensure binodnepali.me is deployed and /api/calendar/{year}/{month} is healthy, then re-run.',
+    )
   }
 
   const data = {}

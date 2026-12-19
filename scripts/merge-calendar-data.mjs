@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 const OUTPUT_PATH = join(ROOT, 'packages/core/src/data/bs-calendar.json')
-const CACHE_DIR = join(ROOT, '.cache/hamropatro')
+const CACHE_DIR = join(ROOT, '.cache/portfolio-calendar')
 
 async function loadBaseData() {
   try {
@@ -52,7 +52,7 @@ async function main() {
 
   console.log(`Merged calendar data → ${OUTPUT_PATH}`)
   console.log(`Years: ${Object.keys(merged).length}`)
-  console.log(`Hamro Patro overlays: ${overlayCount}`)
+  console.log(`Portfolio calendar overlays: ${overlayCount}`)
 }
 
 main().catch((error) => {

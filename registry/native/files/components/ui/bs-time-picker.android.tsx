@@ -7,6 +7,7 @@ import type { BsLocale, BsTime } from '@/lib/bs-time-picker/time/types'
 import { cn } from '@/lib/utils'
 import { Clock } from 'lucide-react-native'
 import * as React from 'react'
+import { Platform } from 'react-native'
 import { BsTimePickerDialog } from './bs-time-picker-dialog.android'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
@@ -101,7 +102,10 @@ export function BsTimePicker({
         disabled={disabled}
         onPress={handleOpen}
       >
-        <Text className={cn(!value && 'text-muted-foreground')}>
+        <Text
+          className={cn(!value && 'text-muted-foreground', locale === 'ne' && 'font-normal')}
+          style={locale === 'ne' && Platform.OS === 'android' ? { includeFontPadding: true } : undefined}
+        >
           {displayLabel}
         </Text>
         <Icon as={Clock} className="size-4 text-muted-foreground" />

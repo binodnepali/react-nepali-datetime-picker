@@ -11,6 +11,12 @@ export const BS_TIME_DISPLAY_PATTERN = 'h:mm a'
 /** Default datetime picker trigger pattern (12-hour). */
 export const BS_DATETIME_DISPLAY_PATTERN = 'EEEE, d MMMM yyyy, h:mm a'
 
+/** Compact datetime picker label — time first, short weekday and month, e.g. "5:21 PM Wed 13 Shra 2083". */
+export const BS_DATETIME_COMPACT_DISPLAY_PATTERN = 'h:mm a EEE d MMM yyyy'
+
+/** Compact datetime picker label with full BS month name, e.g. "5:21 PM Wed 13 Shrawan 2083". */
+export const BS_DATETIME_COMPACT_FULL_MONTH_DISPLAY_PATTERN = 'h:mm a EEE d MMMM yyyy'
+
 const TIME_PATTERN_TOKEN =
   /'([^']*)'|(HH|H|hh|h|mm|m|a)/g
 

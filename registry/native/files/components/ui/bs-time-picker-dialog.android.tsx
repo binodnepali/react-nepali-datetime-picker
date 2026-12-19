@@ -435,7 +435,7 @@ export function BsTimePickerDialog({
                   )}
                   onPress={() => setPeriod('am')}
                 >
-                  <Text className="text-xs font-semibold uppercase text-foreground">
+                  <Text className="text-xs font-normal text-foreground">
                     {formatPeriodOption('am', locale)}
                   </Text>
                 </Pressable>
@@ -446,7 +446,7 @@ export function BsTimePickerDialog({
                   )}
                   onPress={() => setPeriod('pm')}
                 >
-                  <Text className="text-xs font-semibold uppercase text-foreground">
+                  <Text className="text-xs font-normal text-foreground">
                     {formatPeriodOption('pm', locale)}
                   </Text>
                 </Pressable>

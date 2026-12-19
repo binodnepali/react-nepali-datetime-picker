@@ -7,10 +7,9 @@ import type { BsDateTime, BsLocale } from "@/lib/bs-time-picker/time/types";
 import { cn } from "@/lib/utils";
 import { CalendarClock } from "lucide-react-native";
 import * as React from "react";
-import { Modal, TouchableWithoutFeedback, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BsDateTimePickerWheels } from "./bs-datetime-picker-wheels.ios";
-import { BsWheelSheetChrome } from "./bs-wheel-sheet";
+import { BsWheelPickerModal } from "./bs-wheel-sheet";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
@@ -67,6 +66,7 @@ export function BsDateTimePicker({
   const resolvedCancel = cancelLabel ?? "Cancel";
   const resolvedConfirm = confirmLabel ?? "Confirm";
   const [showPicker, setShowPicker] = React.useState(false);
+  const [wheelSession, setWheelSession] = React.useState(0);
   const [tempValue, setTempValue] = React.useState<BsDateTime>(
     value ?? getDefaultBsDateTime(),
   );
@@ -74,6 +74,7 @@ export function BsDateTimePicker({
   const handleOpen = () => {
     if (disabled) return;
     setTempValue(value ?? getDefaultBsDateTime());
+    setWheelSession((session) => session + 1);
     setShowPicker(true);
   };
 
@@ -111,28 +112,23 @@ export function BsDateTimePicker({
         <Icon as={CalendarClock} className="size-4 text-muted-foreground" />
       </Button>
 
-      <Modal visible={showPicker} transparent animationType="slide">
-        <TouchableWithoutFeedback onPress={handleCancel}>
-          <View className="flex-1 justify-end bg-black/70">
-            <TouchableWithoutFeedback onPress={() => {}}>
-              <BsWheelSheetChrome
-                cancelLabel={resolvedCancel}
-                confirmLabel={resolvedConfirm}
-                bottomInset={insets.bottom}
-                onCancel={handleCancel}
-                onConfirm={handleConfirm}
-              >
-                <BsDateTimePickerWheels
-                  value={tempValue}
-                  locale={locale}
-                  is24Hour={is24Hour}
-                  onChange={setTempValue}
-                />
-              </BsWheelSheetChrome>
-            </TouchableWithoutFeedback>
-          </View>
-        </TouchableWithoutFeedback>
-      </Modal>
+      <BsWheelPickerModal
+        visible={showPicker}
+        onRequestClose={handleCancel}
+        bottomInset={insets.bottom}
+        cancelLabel={resolvedCancel}
+        confirmLabel={resolvedConfirm}
+        onCancel={handleCancel}
+        onConfirm={handleConfirm}
+      >
+        <BsDateTimePickerWheels
+          key={wheelSession}
+          value={tempValue}
+          locale={locale}
+          is24Hour={is24Hour}
+          onChange={setTempValue}
+        />
+      </BsWheelPickerModal>
     </>
   );
 }

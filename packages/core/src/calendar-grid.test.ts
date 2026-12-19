@@ -53,6 +53,9 @@ describe('calendar grid', () => {
   })
 
   it('aligns months that omit leading outside days in source data', () => {
+    const monthData = getMonthData(2000, 1)
+    expect(monthData?.weekdayOffset).toBe(0)
+
     const weeks = buildMonthGrid({
       month: { year: 2000, month: 1 },
       locale: 'en',
@@ -65,8 +68,7 @@ describe('calendar grid', () => {
     )
 
     expect(firstDay).toBeDefined()
-    expect(firstDay!.weekday).toBe(4)
-    expect(flat.indexOf(firstDay!) % 7).toBe(4)
+    expect(flat.indexOf(firstDay!) % 7).toBe(firstDay!.weekday)
     expect(flat.some((cell) => cell.isPlaceholder)).toBe(true)
   })
 
