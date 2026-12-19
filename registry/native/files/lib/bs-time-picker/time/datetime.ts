@@ -8,7 +8,10 @@ import {
   formatBsDateTimePattern,
 } from './pattern'
 import type { BsDateTime, BsLocale, BsTime } from './types'
-import { nepalWallClockToUtc } from './nepal-wall-clock'
+import {
+  nepalWallClockPartsFromUtc,
+  nepalWallClockToUtc,
+} from './nepal-wall-clock'
 
 export function clampBsDateTime(value: BsDateTime): BsDateTime {
   return {
@@ -54,9 +57,7 @@ function formatAdDateKey(date: Date): string {
   return `${y}-${m}-${d}`
 }
 
-/** Map AD `Date` to BS datetime using calendar data. */
-export function fromAdDate(date: Date): BsDateTime | null {
-  const adStr = formatAdDateKey(date)
+function lookupBsDateFromAdDateKey(adDateKey: string): BsDate | null {
   const data = getCalendarData()
 
   for (const yearKey of Object.keys(data)) {
@@ -66,13 +67,11 @@ export function fromAdDate(date: Date): BsDateTime | null {
       const monthData = yearData[monthKey]
       if (!monthData) continue
       for (const day of monthData.days) {
-        if (day.adDate === adStr) {
+        if (day.adDate === adDateKey) {
           return {
             year: day.bsYear,
             month: day.bsMonth,
             day: day.bsDay,
-            hour: date.getHours(),
-            minute: date.getMinutes(),
           }
         }
       }
@@ -80,6 +79,25 @@ export function fromAdDate(date: Date): BsDateTime | null {
   }
 
   return null
+}
+
+/** UTC instant from `toAdDate()` → BS datetime in Nepal wall clock. */
+export function bsDateTimeFromUtcInstant(instant: Date): BsDateTime | null {
+  const { adDateKey, hour, minute } = nepalWallClockPartsFromUtc(instant)
+  const bsDate = lookupBsDateFromAdDateKey(adDateKey)
+  if (!bsDate) return null
+  return { ...bsDate, hour, minute }
+}
+
+/** `Date` with device-local getters — not a UTC instant from `toAdDate()`. */
+export function fromAdDate(date: Date): BsDateTime | null {
+  const bsDate = lookupBsDateFromAdDateKey(formatAdDateKey(date))
+  if (!bsDate) return null
+  return {
+    ...bsDate,
+    hour: date.getHours(),
+    minute: date.getMinutes(),
+  }
 }
 
 /** Map BS datetime to a UTC `Date` for Nepal wall clock (not device-local). */
