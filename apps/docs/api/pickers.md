@@ -157,6 +157,8 @@ function submitJourney(bsDateTime: BsDateTime) {
 | Helper                        | Returns                                       |
 | ----------------------------- | --------------------------------------------- |
 | `toAdDate(bsDateTime)`        | `Date` or `null` (Nepal wall clock → UTC via `getDayAdDate`) |
+| `bsDateTimeFromUtcInstant(d)` | `BsDateTime` or `null` — round-trip after `toAdDate()` on any device TZ |
+| `fromAdDate(d)`               | `BsDateTime` or `null` — device-local `getHours()` / `getMinutes()` only |
 | `formatBsAdDateHint(bsDate)`  | English AD label for a BS day (time-independent), or `null` |
 | `formatBsDateTime()`          | Default pattern: `Friday, 26 Ashad 2083, 10:51 PM` |
 | `formatBsDateTimePattern()`   | Custom pattern formatting                     |
