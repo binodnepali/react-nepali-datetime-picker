@@ -10,6 +10,7 @@ import {
 import {
   clampBsDateTime,
   formatBsDateTime,
+  formatBsAdDateHint,
   fromAdDate,
   getDefaultBsDateTime,
   mergeBsDateTime,
@@ -26,6 +27,7 @@ export {
   formatBsDateTime,
   formatBsDateTimePattern,
   formatBsTimePattern,
+  formatBsAdDateHint,
   fromAdDate,
   getDefaultBsDateTime,
   mergeBsDateTime,

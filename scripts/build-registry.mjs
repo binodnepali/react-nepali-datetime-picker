@@ -36,6 +36,7 @@ const CORE_TIME_FILES = [
   'types.ts',
   'helpers.ts',
   'formatters.ts',
+  'nepal-wall-clock.ts',
   'datetime.ts',
   'pattern.ts',
   'index.ts',

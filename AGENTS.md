@@ -59,6 +59,7 @@ Calendar data (portfolio API → cache): `pnpm data:scrape` → `data:build` →
 | Task | Location |
 |------|----------|
 | BS calendar logic | `packages/core/src/` → `registry:build` |
+| Nepal wall clock / BS→UTC | `packages/core/src/time/nepal-wall-clock.ts`, `time/datetime.ts` (`toAdDate`, `formatBsAdDateHint`) |
 | Web picker UI | `registry/web/files/components/` |
 | Native picker UI | `registry/native/files/components/ui/` |
 | Registry manifests | `scripts/build-registry.mjs` |

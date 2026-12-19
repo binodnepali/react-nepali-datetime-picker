@@ -148,7 +148,7 @@ import type { BsDateTime } from "@/lib/bs-time-picker/time/types";
 import { toAdDate } from "@/lib/bs-datetime-picker";
 
 function submitJourney(bsDateTime: BsDateTime) {
-  const ad = toAdDate(bsDateTime); // Date in local timezone or null if day missing from data
+  const ad = toAdDate(bsDateTime); // UTC instant for Nepal wall clock, or null if day missing from data
   if (!ad) return;
   // e.g. OTP journeyDate
 }
@@ -156,7 +156,8 @@ function submitJourney(bsDateTime: BsDateTime) {
 
 | Helper                        | Returns                                       |
 | ----------------------------- | --------------------------------------------- |
-| `toAdDate(bsDateTime)`        | `Date` or `null` (uses `getDayAdDate` + time) |
+| `toAdDate(bsDateTime)`        | `Date` or `null` (Nepal wall clock → UTC via `getDayAdDate`) |
+| `formatBsAdDateHint(bsDate)`  | English AD label for a BS day (time-independent), or `null` |
 | `formatBsDateTime()`          | Default pattern: `Friday, 26 Ashad 2083, 10:51 PM` |
 | `formatBsDateTimePattern()`   | Custom pattern formatting                     |
 | `formatBsDateLongWithWeekday()` | Date only, e.g. `Friday, 26 Ashad 2083`    |

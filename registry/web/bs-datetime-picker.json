@@ -51,6 +51,11 @@
       "target": "lib/bs-time-picker/time/formatters.ts"
     },
     {
+      "path": "registry/web/files/lib/bs-time-picker/time/nepal-wall-clock.ts",
+      "type": "registry:lib",
+      "target": "lib/bs-time-picker/time/nepal-wall-clock.ts"
+    },
+    {
       "path": "registry/web/files/lib/bs-time-picker/time/datetime.ts",
       "type": "registry:lib",
       "target": "lib/bs-time-picker/time/datetime.ts"
