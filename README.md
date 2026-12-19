@@ -42,7 +42,7 @@ Expo / React Native: use `@react-nepali-datetime-picker-native` → `r-native/{n
 | `packages/core` | `@react-nepali-datetime-picker/core` — BS calendar data + headless hook |
 | `registry/web`, `registry/native` | shadcn registry sources |
 | `apps/docs` | VitePress site + hosted registry JSON |
-| `scripts/scrape-hamropatro.mjs` | Regenerate `bs-calendar.json` from Hamro Patro |
+| `scripts/scrape-hamropatro.mjs` | Fetch month grids from [binodnepali.me](https://binodnepali.me/api/calendar) calendar API |
 
 ## Scripts
 
@@ -50,7 +50,7 @@ Expo / React Native: use `@react-nepali-datetime-picker-native` → `r-native/{n
 |---------|-------------|
 | `pnpm dev` | Docs dev server |
 | `pnpm registry:build` | Build web + native registry JSON |
-| `pnpm data:scrape` | Refresh Hamro Patro cache (use `-- --years 2080-2089`) |
+| `pnpm data:scrape` | Refresh portfolio calendar cache (use `-- --years 2080-2089`) |
 | `pnpm data:build` | Merge cache into full `bs-calendar.json` |
 | `pnpm data:refresh` | Scrape + build + validate (chain) |
 | `pnpm test` | Vitest (`packages/core`) |

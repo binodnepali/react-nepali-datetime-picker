@@ -40,8 +40,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Scrape Hamro Patro
+      - name: Fetch calendar from portfolio API
         run: pnpm data:scrape -- --years ${{ inputs.years }}
+        env:
+          PORTFOLIO_CALENDAR_API: https://binodnepali.me/api/calendar
 
       - name: Build calendar dataset
         run: pnpm data:build
@@ -67,17 +69,17 @@ jobs:
         if: inputs.open_pr && success()
         uses: peter-evans/create-pull-request@v7
         with:
-          commit-message: 'chore(data): refresh Hamro Patro calendar (${{ inputs.years }})'
-          title: 'chore(data): refresh Hamro Patro calendar (${{ inputs.years }})'
+          commit-message: 'chore(data): refresh calendar from portfolio API (${{ inputs.years }})'
+          title: 'chore(data): refresh calendar from portfolio API (${{ inputs.years }})'
           body: |
-            Automated calendar data refresh from Hamro Patro.
+            Automated calendar data refresh via [binodnepali.me/api/calendar](https://binodnepali.me/api/calendar) (Hamro Patro upstream).
 
             **Year range:** `${{ inputs.years }}`
 
             ## Checklist for reviewers
 
             - [ ] Review `daysInMonth` changes in `packages/core/src/data/bs-calendar.json`
-            - [ ] Spot-check a few BS↔AD dates against [Hamro Patro](https://english.hamropatro.com/)
+            - [ ] Spot-check a few BS↔AD dates against [Hamro Patro](https://www.hamropatro.com/) or the portfolio API
             - [ ] `pnpm data:validate` and `pnpm test` passed in CI
 
             Docs deploy is unchanged until this PR merges to `main`.

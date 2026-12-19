@@ -50,7 +50,7 @@ pnpm test && pnpm check-types && pnpm lint
 pnpm release:check       # CI gate
 ```
 
-Calendar data: `pnpm data:scrape` → `data:build` → `data:validate` → `registry:build`
+Calendar data (portfolio API → cache): `pnpm data:scrape` → `data:build` → `data:validate` → `registry:build` — Hamro scraping only in `binodnepali` repo
 
 ---
 

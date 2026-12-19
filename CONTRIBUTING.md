@@ -10,12 +10,19 @@ pnpm dev
 
 ## Calendar data
 
-Hamro Patro is the source of truth for BS month lengths and BS↔AD mapping. Month day counts can change when Hamro Patro corrects a year — refresh data manually; do **not** scrape on every docs deploy.
+**Hamro Patro** is the ultimate authority for BS month lengths and BS↔AD mapping. This repo does **not** talk to Hamro directly — month grids are fetched from the portfolio API ([binodnepali.me](https://binodnepali.me/calendar)), which scrapes and caches Hamro (`/api/calendar/{year}/{month}`). Update Hamro parsing only in [binodnepali](https://github.com/binodnepali/binodnepali) (`src/server/calendar/`).
+
+Refresh data manually; do **not** fetch on every docs deploy. Committed `bs-calendar.json` is what apps ship; CI validates that file without calling the API.
+
+```bash
+# Optional when testing against a preview deploy:
+# PORTFOLIO_CALENDAR_API=https://your-preview.binodnepali.me/api/calendar
+```
 
 ### Local refresh
 
 ```bash
-# Near-term years (recommended); fills .cache/hamropatro/ then merges
+# Near-term years (recommended); fills .cache/portfolio-calendar/ then merges
 pnpm data:scrape -- --years 2080-2089
 pnpm data:build
 pnpm data:validate
@@ -31,6 +38,10 @@ pnpm data:build
 pnpm data:validate
 ```
 
+### Before you scrape (portfolio deploy)
+
+Picker `data:scrape` calls `https://binodnepali.me/api/calendar/{year}/{month}`. If that 404s, deploy [binodnepali](https://github.com/binodnepali/binodnepali) first — see its `docs/calendar-api.md` (smoke test + optional `deno task warm-picker-grid`).
+
 ### Data release (maintainers)
 
 1. **Actions → Refresh calendar data → Run workflow**
@@ -39,7 +50,7 @@ pnpm data:validate
 2. **Review the PR** — focus on `daysInMonth` and AD date shifts
 3. **Merge to `main`** — docs deploy runs separately; registry JSON updates go out with the merge
 
-Suggested schedule: before Baishakh 1 (Nepali New Year) or when Hamro Patro publishes corrections.
+Suggested schedule: before Baishakh 1 (Nepali New Year) or when Hamro Patro publishes corrections (deploy portfolio first if the parser changed).
 
 ## Registry
 

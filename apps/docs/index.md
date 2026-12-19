@@ -22,6 +22,6 @@ features:
     details: Matching registry items for Expo and React Native Reusables — calendar, date, time, and datetime pickers with NativeWind.
   - title: Time and datetime
     details: 12h/24h time pickers and combined BS datetime with toAdDate() for API submission — web popovers and native Material dialogs.
-  - title: Hamro Patro data
-    details: Calendar data is scraped from Hamro Patro, validated, and refreshed on a manual release cadence.
+  - title: Calendar data
+    details: Month grids are fetched from binodnepali.me (Hamro Patro upstream), validated, and refreshed on a manual release cadence.
 ---

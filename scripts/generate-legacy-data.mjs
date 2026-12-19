@@ -2,7 +2,7 @@
 
 /**
  * Builds bs-calendar.json from legacy monthsData grid structure.
- * Canonical BS→AD mapping chains day-by-day; Hamro Patro cache overlays take precedence.
+ * Canonical BS→AD mapping chains day-by-day; portfolio API month cache overlays take precedence.
  */
 
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
@@ -13,7 +13,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const ROOT = join(__dirname, '..')
 const MONTHS_PATH = join(ROOT, 'scripts/legacy/months.ts')
 const OUTPUT_PATH = join(ROOT, 'packages/core/src/data/bs-calendar.json')
-const CACHE_DIR = join(ROOT, '.cache/hamropatro')
+const CACHE_DIR = join(ROOT, '.cache/portfolio-calendar')
 
 const MIN_YEAR = 2000
 const MAX_YEAR = 2089
@@ -299,7 +299,7 @@ async function main() {
 
   console.log(`Generated calendar data at ${OUTPUT_PATH}`)
   console.log(`Years: ${Object.keys(data).length}`)
-  console.log(`Hamro Patro day overlays: ${hamropatroDays.size}`)
+  console.log(`Portfolio calendar day overlays: ${hamropatroDays.size}`)
 }
 
 main().catch((error) => {

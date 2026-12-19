@@ -58,7 +58,7 @@ function validateData(data) {
     { year: 2082, month: 12, day: 29, adDate: '2026-04-12' },
   ]
 
-  const cacheDir = join(__dirname, '../.cache/hamropatro')
+  const cacheDir = join(__dirname, '../.cache/portfolio-calendar')
 
   for (const check of spotChecks) {
     const cacheFile = join(cacheDir, `${check.year}-${check.month}.json`)

@@ -1,16 +1,18 @@
 # Data Source
 
-Calendar grid data is generated from [Hamro Patro](https://english.hamropatro.com/calendar/2083/1) and committed as `lib/bs-day-picker/data/bs-calendar.json`.
+Calendar grid data is fetched from the [portfolio calendar API](https://binodnepali.me/api/calendar/2083/9) (`GET /api/calendar/{year}/{month}`), which scrapes Hamro Patro. Grids are merged into committed `lib/bs-day-picker/data/bs-calendar.json`.
+
+Hamro Patro scraping and bootstrap parsing live only in [binodnepali](https://github.com/binodnepali/binodnepali).
 
 ## Regenerate data
 
-From the monorepo root:
+From the monorepo root (requires `binodnepali.me` to be up, or set `PORTFOLIO_CALENDAR_API`):
 
 ```bash
-# Scrape Hamro Patro (rate-limited; resumes from .cache/hamropatro/)
+# Fetch month grids (rate-limited; resumes from .cache/portfolio-calendar/)
 pnpm data:scrape -- --years 2080-2089
 
-# Build full dataset (legacy grid + scraped month overlays)
+# Build full dataset (legacy grid + portfolio month overlays)
 pnpm data:build
 
 # Validate grid integrity and spot-checks
@@ -19,32 +21,20 @@ pnpm data:validate
 
 Maintainers can also run **Actions → Refresh calendar data** to open a PR automatically. See [Contributing — Data release](https://github.com/binodnepali/react-nepali-datetime-picker/blob/main/CONTRIBUTING.md#data-release-maintainers).
 
-## Schema
+## What gets committed
 
-```ts
-type BsCalendarData = Record<string, Record<string, {
-  daysInMonth: number
-  weekdayOffset: number
-  days: Array<{
-    bsYear: number
-    bsMonth: number
-    bsDay: number
-    adDate: string      // "2026-04-14"
-    weekday: number     // 0 = Sunday
-    events?: string[]
-    isHoliday?: boolean
-  }>
-}>>
-```
+| Path | Role |
+|------|------|
+| `packages/core/src/data/bs-calendar.json` | Source of truth copied into registry |
+| `registry/*/files/lib/bs-day-picker/data/` | Built by `pnpm registry:build` |
+| `apps/docs/public/r*` | Published registry JSON |
+
+Do not hand-edit registry copies of `bs-calendar.json`.
 
 ## Year range
 
 `2000` – `2089` BS (matching Hamro Patro navigation).
 
-## Date + time pickers
+## Festivals and holidays
 
-`BsDateTimePicker` and `toAdDate()` resolve the Gregorian date from the same `bs-calendar.json` entries (`adDate` per BS day). If a day is missing from the dataset, `getDayAdDate` / `toAdDate` return `null` — handle that in submit handlers.
-
-## Attribution
-
-Hamro Patro is the authoritative source for BS–AD mapping and festival labels. Re-scrape periodically to pick up calendar corrections.
+Event labels and holiday flags come from the portfolio scrape of Hamro Patro. Re-run `data:scrape` after portfolio deploys when the calendar changes.
